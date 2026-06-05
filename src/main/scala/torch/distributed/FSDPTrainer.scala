@@ -28,6 +28,12 @@ class FSDPTrainer(
   private var isFirstForward = true
   private var useFullPrec = useFullPrecision
 
+  private val forward: ModuleForward = ModuleForward.of(module)
+  private val isDevicecuda: Boolean = processGroup.getDevice.`type`() == pt.DeviceType.CUDA
+  private val extraState: util.Map[String, Object] = new util.HashMap()
+  private var numForwardCalls: Long = 0
+  private var numBackwardCalls: Long = 0
+  
   val device = processGroup.getDevice
   if (device.`type`() == DeviceType.CUDA) {
     module.to(device, true)
@@ -213,7 +219,7 @@ class FSDPTrainer(
 
     val output = module match {
       case net: BenchmarkNet => net.forward(inputAdj)
-      case _ => module.asSequential().forward(inputAdj)
+      case _ => nativeForward(inputAdj)
     }
 
     if (reshardAfterForward) fullParams.close()
@@ -221,6 +227,11 @@ class FSDPTrainer(
     output
   }
 
+  def nativeForward(input: Tensor): Tensor = {
+    numForwardCalls += 1
+    forward.apply(module, input)
+  }
+  
   def forward(input: Tensor, target: Tensor): Tensor = {
     val output = forward(input)
     pt.cross_entropy(output, target)
@@ -232,9 +243,8 @@ class FSDPTrainer(
 
     val output = forward(input)
     val loss = pt.cross_entropy(output, target)
-
     loss.backward()
-
+    numBackwardCalls += 1
     reduceScatterGradients()
 
     optimizer.step()
