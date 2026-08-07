@@ -1,4 +1,4 @@
-package torch.benchmark
+package benchmark
 
 import org.bytedeco.pytorch._
 import org.bytedeco.pytorch.global.torch

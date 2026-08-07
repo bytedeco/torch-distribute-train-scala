@@ -1,8 +1,4 @@
-package torch
-
-import org.bytedeco.pytorch._
-import org.bytedeco.pytorch.global.torch as pt
-import org.bytedeco.pytorch.SequentialImpl
+ as pt
 
 /** BenchmarkNetScala - Simple MLP for benchmarking. Extends Module for JavaCPP compatibility. */
 class BenchmarkNetScala(

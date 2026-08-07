@@ -1,4 +1,6 @@
-package torch.benchmark
+package benchmark
+
+
 
 //package torch.benchmark
 //

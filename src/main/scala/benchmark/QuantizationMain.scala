@@ -1,4 +1,4 @@
-package torch.benchmark
+package benchmark
 
 /** QuantizationMain - Lianghua Kuangjia Zonghe Ceshi Yan Shi
  * Tong Yi Yunxing:

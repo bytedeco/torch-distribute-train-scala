@@ -1,4 +1,4 @@
-package torch.demo
+package demo
 
 import org.bytedeco.cuda.cudart.*
 import org.bytedeco.cuda.global.{cudart, nvrtc}

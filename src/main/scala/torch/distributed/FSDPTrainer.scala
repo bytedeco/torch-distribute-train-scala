@@ -3,8 +3,9 @@ package torch.distributed
 import org.bytedeco.pytorch.*
 import org.bytedeco.pytorch.Module
 import org.bytedeco.pytorch.global.torch as pt
+
+import benchmark.BenchmarkNet
 import org.bytedeco.pytorch.global.torch.DeviceType
-import torch.benchmark.BenchmarkNet
 
 import java.util
 import java.util.concurrent.ConcurrentHashMap

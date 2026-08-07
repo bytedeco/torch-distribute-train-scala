@@ -1,25 +1,14 @@
-package torch.benchmark
+package benchmark
 
-import org.bytedeco.javacpp.PointerScope
-import org.bytedeco.pytorch._
-import org.bytedeco.pytorch.global.torch as pt
-import torch.distributed.{BackendType, DistributedStore, ProcessGroupWrapper, StoreType}
+// ── Data structures ──────────────────────────────────────────────────────────
 
-import java.util
-import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
-import java.util.Arrays
-import scala.jdk.CollectionConverters.*
-
-/** ProcessGroup GLOO Backend Benchmark — Scala 3 port.
+  /** ProcessGroup GLOO Backend Benchmark — Scala 3 port.
  *
  *  Tests: AllReduce (SUM/AVG), Broadcast, AllGather, ReduceScatter,
  *  concurrent ops, latency with various tensor sizes.
  */
 object ProcessGroupGlooBenchmark:
-
-  // ── Data structures ──────────────────────────────────────────────────────────
-
-  case class BenchmarkResult(
+    case class BenchmarkResult(
     name: String,
     iterations: Int,
     avgTimeMs: Double,
@@ -27,8 +16,9 @@ object ProcessGroupGlooBenchmark:
     maxTimeMs: Double,
     throughputMBps: Double,
     totalDataSize: Long
-  ):
-    override def toString: String =
+  )
+
+  override def toString: String =
       String.format(
         "  %-40s: avg=%.3fms, min=%.3fms, max=%.3fms, throughput=%.2f MB/s",
         name, java.lang.Double.valueOf(avgTimeMs),
@@ -44,14 +34,12 @@ object ProcessGroupGlooBenchmark:
     tensorSizes: Seq[Int] = Seq(1024, 10240, 102400, 1048576),
     masterAddr: String = "127.0.0.1",
     masterPort: Int = 29500
-  )
-
-  object TestConfig:
-    def fromArgs(args: Seq[String]): TestConfig =
-      var worldSize = 1
-      var warmup = 10
-      var iterations = 100
-      var port = 29500
+  ):
+    object TestConfig
+      var def fromArgs(args: Seq[String]): TestConfig = = 1
+      var worldSize = 10
+      var warmup = 100
+      var iterations = 29500
 
       args.sliding(2, 2).foreach {
         case Seq("--world-size", ws)  => worldSize = ws.toInt
@@ -69,6 +57,10 @@ object ProcessGroupGlooBenchmark:
       )
 
   // ── Main ─────────────────────────────────────────────────────────────────────
+
+  port
+
+  // ── AllReduce ───────────────────────────────────────────────────────────────
 
   def main(args: Array[String]): Unit = {
     val config = TestConfig.fromArgs(args)
@@ -112,7 +104,7 @@ object ProcessGroupGlooBenchmark:
     println(if allPassed then "ALL GLOO BENCHMARKS PASSED!" else "SOME GLOO BENCHMARKS FAILED!")
   }
 
-  // ── AllReduce ───────────────────────────────────────────────────────────────
+  // ── Broadcast ────────────────────────────────────────────────────────────────
 
   def benchmarkAllReduce(name: String, config: TestConfig, size: Int, op: ReduceOp.RedOpType): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -191,7 +183,7 @@ object ProcessGroupGlooBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, dataSize)
   }
 
-  // ── Broadcast ────────────────────────────────────────────────────────────────
+  // ── AllGather ──────────────────────────────────────────────────────────────
 
   def benchmarkBroadcast(name: String, config: TestConfig, size: Int): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -266,7 +258,7 @@ object ProcessGroupGlooBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, dataSize)
   }
 
-  // ── AllGather ──────────────────────────────────────────────────────────────
+  // ── ReduceScatter ───────────────────────────────────────────────────────────
 
   def benchmarkAllGather(name: String, config: TestConfig, size: Int): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -343,7 +335,7 @@ object ProcessGroupGlooBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, dataSize)
   }
 
-  // ── ReduceScatter ───────────────────────────────────────────────────────────
+  // ── Concurrent Ops ──────────────────────────────────────────────────────────
 
   def benchmarkReduceScatter(name: String, config: TestConfig, size: Int): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -421,7 +413,7 @@ object ProcessGroupGlooBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, dataSize)
   }
 
-  // ── Concurrent Ops ──────────────────────────────────────────────────────────
+  // ── Latency ────────────────────────────────────────────────────────────────
 
   def benchmarkConcurrentOps(name: String, config: TestConfig): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -471,7 +463,7 @@ object ProcessGroupGlooBenchmark:
     BenchmarkResult(name, 10, avgMs, avgMs, avgMs, 0, 0)
   }
 
-  // ── Latency ────────────────────────────────────────────────────────────────
+  // ── Helpers ──────────────────────────────────────────────────────────────────
 
   def benchmarkLatency(name: String, config: TestConfig): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -542,8 +534,6 @@ object ProcessGroupGlooBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, 0, 4 * 4)
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────────────────
-
   private def printResults(results: Iterable[BenchmarkResult]): Unit = {
     println()
     println("=".repeat(80))
@@ -551,6 +541,3 @@ object ProcessGroupGlooBenchmark:
     println("=".repeat(80))
     results.foreach(r => println(r))
   }
-
-  private def verifyResults(results: Iterable[BenchmarkResult]): Boolean =
-    results.forall(_.iterations > 0)

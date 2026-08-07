@@ -1,11 +1,11 @@
-package torch.benchmark
+package benchmark
 
 import org.bytedeco.javacpp.PointerScope
 import org.bytedeco.pytorch.*
 import org.bytedeco.pytorch.global.torch as pt
 import org.bytedeco.pytorch.global.torch.ScalarType
 import org.bytedeco.pytorch.global.torch.DeviceType
-import torch.benchmark.DDPEfficiencyBenchmark2.EfficiencyResult
+import DDPEfficiencyBenchmark2.EfficiencyResult
 //import torch.{BenchmarkNet, SimpleNet}
 import torch.amp.{AutoCast, GradScaler}
 //import torch.benchmark.DDPEfficiencyBenchmark.EfficiencyResult

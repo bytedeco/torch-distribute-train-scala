@@ -1,4 +1,4 @@
-package torch.demo
+package demo
 
 import org.bytedeco.cuda.global.cudart
 import org.bytedeco.javacpp.SizeTPointer

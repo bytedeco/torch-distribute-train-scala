@@ -1,11 +1,10 @@
-package torch.benchmark
+package benchmark
 
 import org.bytedeco.pytorch._
 import org.bytedeco.javacpp.PointerScope
 import org.bytedeco.pytorch.global.torch as pt
 import org.bytedeco.pytorch.global.torch.{DeviceType, ScalarType}
 import org.bytedeco.pytorch.Device
-import torch.BenchmarkNetScala
 import torch.quantization.{Quantizer, FP8Quantizer, QuantizedLinear, QuantizedModel}
 
 import java.util

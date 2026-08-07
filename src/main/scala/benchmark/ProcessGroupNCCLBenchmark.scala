@@ -1,30 +1,14 @@
-package torch.benchmark
+package benchmark
 
-import org.bytedeco.cuda.cudart.cudaDeviceProp
-import org.bytedeco.javacpp.BytePointer
-import org.bytedeco.javacpp.PointerScope
-import org.bytedeco.pytorch._
-import org.bytedeco.pytorch.global.torch as pt
-import org.bytedeco.pytorch.global.torch.ScalarType
-import org.bytedeco.pytorch.global.torch.DeviceType
-import org.bytedeco.pytorch.global.torch_cuda
-import torch.distributed.{BackendType, DistributedStore, ProcessGroupWrapper, StoreType}
+// ── Data structures ──────────────────────────────────────────────────────────
 
-import java.util
-import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
-import java.util.Arrays
-import scala.jdk.CollectionConverters.*
-
-/** ProcessGroup NCCL Backend Benchmark — Scala 3 port.
+  /** ProcessGroup NCCL Backend Benchmark — Scala 3 port.
  *
  *  Tests: AllReduce, Broadcast, AllGather, ReduceScatter, GPU memory,
  *  multi-stream ops with various tensor sizes.
  */
 object ProcessGroupNCCLBenchmark:
-
-  // ── Data structures ──────────────────────────────────────────────────────────
-
-  case class BenchmarkResult(
+    case class BenchmarkResult(
     name: String,
     iterations: Int,
     avgTimeMs: Double,
@@ -33,9 +17,8 @@ object ProcessGroupNCCLBenchmark:
     throughputGBps: Double,
     memoryUsedMB: Long,
     gpuAccelerated: Boolean
-  ):
-    override def toString: String =
-      val gpuInfo = if gpuAccelerated then "GPU" else "CPU"
+  )
+      val override def toString: String = = if gpuAccelerated then "GPU" else "CPU"
       String.format(
         "  %-40s: avg=%.3fms, min=%.3fms, max=%.3fms, throughput=%.2f GB/s [%s]",
         name, java.lang.Double.valueOf(avgTimeMs),
@@ -45,6 +28,8 @@ object ProcessGroupNCCLBenchmark:
         gpuInfo
       )
 
+  gpuInfo
+
   case class TestConfig(
     worldSize: Int = 1,
     warmupIterations: Int = 10,
@@ -53,15 +38,13 @@ object ProcessGroupNCCLBenchmark:
     masterAddr: String = "127.0.0.1",
     masterPort: Int = 29500,
     forceCpuFallback: Boolean = true
-  )
-
-  object TestConfig:
-    def fromArgs(args: Seq[String]): TestConfig =
-      var worldSize = 1
-      var warmup = 10
-      var iterations = 100
-      var port = 29500
-      var cpuFallback = true
+  ):
+    object TestConfig
+      var def fromArgs(args: Seq[String]): TestConfig = = 1
+      var worldSize = 10
+      var warmup = 100
+      var iterations = 29500
+      var port = true
 
       args.sliding(2, 2).foreach {
         case Seq("--world-size", ws)  => worldSize = ws.toInt
@@ -81,6 +64,10 @@ object ProcessGroupNCCLBenchmark:
       )
 
   // ── Main ─────────────────────────────────────────────────────────────────────
+
+  cpuFallback
+
+  // ── AllReduce ───────────────────────────────────────────────────────────────
 
   def main(args: Array[String]): Unit = {
     val config = TestConfig.fromArgs(args)
@@ -148,7 +135,7 @@ object ProcessGroupNCCLBenchmark:
     println(if allPassed then "ALL NCCL BENCHMARKS PASSED!" else "SOME NCCL BENCHMARKS FAILED!")
   }
 
-  // ── AllReduce ───────────────────────────────────────────────────────────────
+  // ── Broadcast ───────────────────────────────────────────────────────────────
 
   def benchmarkAllReduce(name: String, config: TestConfig, size: Int, op: ReduceOp.RedOpType, gpuAccelerated: Boolean): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -235,7 +222,7 @@ object ProcessGroupNCCLBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, memoryUsed.get, gpuAccelerated)
   }
 
-  // ── Broadcast ───────────────────────────────────────────────────────────────
+  // ── AllGather ──────────────────────────────────────────────────────────────
 
   def benchmarkBroadcast(name: String, config: TestConfig, size: Int, gpuAccelerated: Boolean): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -317,7 +304,7 @@ object ProcessGroupNCCLBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, memoryUsed.get, gpuAccelerated)
   }
 
-  // ── AllGather ──────────────────────────────────────────────────────────────
+  // ── ReduceScatter ───────────────────────────────────────────────────────────
 
   def benchmarkAllGather(name: String, config: TestConfig, size: Int, gpuAccelerated: Boolean): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -402,7 +389,7 @@ object ProcessGroupNCCLBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, memoryUsed.get, gpuAccelerated)
   }
 
-  // ── ReduceScatter ───────────────────────────────────────────────────────────
+  // ── GPU Memory ──────────────────────────────────────────────────────────────
 
   def benchmarkReduceScatter(name: String, config: TestConfig, size: Int, gpuAccelerated: Boolean): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -488,7 +475,7 @@ object ProcessGroupNCCLBenchmark:
     BenchmarkResult(name, config.testIterations, avgMs, minMs, maxMs, throughput, memoryUsed.get, gpuAccelerated)
   }
 
-  // ── GPU Memory ──────────────────────────────────────────────────────────────
+  // ── Multi-Stream ───────────────────────────────────────────────────────────
 
   def benchmarkGpuMemory(name: String, config: TestConfig): BenchmarkResult = {
     val memoryUsed = new AtomicLong(0)
@@ -528,7 +515,7 @@ object ProcessGroupNCCLBenchmark:
     BenchmarkResult(name, 100, 0, 0, 0, 0, memoryUsed.get, true)
   }
 
-  // ── Multi-Stream ───────────────────────────────────────────────────────────
+  // ── Helpers ──────────────────────────────────────────────────────────────────
 
   def benchmarkMultiStream(name: String, config: TestConfig): BenchmarkResult = {
     val totalTime = new AtomicLong(0)
@@ -577,8 +564,6 @@ object ProcessGroupNCCLBenchmark:
     BenchmarkResult(name, 100, avgMs, avgMs, avgMs, 0, 0, true)
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────────────────
-
   private def printResults(results: Iterable[BenchmarkResult]): Unit = {
     println()
     println("=".repeat(90))
@@ -597,8 +582,3 @@ object ProcessGroupNCCLBenchmark:
       else
         allCompleted
     }
-
-  private def formatSize(size: Long): String =
-    if size >= 1024 * 1024 then s"${size / (1024 * 1024)}MB"
-    else if size >= 1024 then s"${size / 1024}KB"
-    else s"${size}B"

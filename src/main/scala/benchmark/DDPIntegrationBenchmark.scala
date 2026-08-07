@@ -1,37 +1,24 @@
-package torch.benchmark
+package benchmark
 
-import org.bytedeco.javacpp.PointerScope
-import org.bytedeco.pytorch._
-import org.bytedeco.pytorch.global.torch as pt
-import org.bytedeco.pytorch.global.torch.ScalarType
-import org.bytedeco.pytorch.global.torch.DeviceType
-import torch.benchmark.BenchmarkNet
-import torch.amp.{AutoCast, GradScaler}
-import torch.distributed.{BackendType, DDPTrainer, DistributedStore, ProcessGroupWrapper, StoreType}
+// ── Data structures ──────────────────────────────────────────────────────────
 
-import java.util
-import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
-import scala.jdk.CollectionConverters.*
-
-/** DDP Integration Benchmark — Scala 3 port.
+  /** DDP Integration Benchmark — Scala 3 port.
  *
  *  Tests: gradient synchronization, loss convergence, throughput,
  *  scaling, mixed precision, memory stability, numerical stability.
  */
 object DDPIntegrationBenchmark:
-
-  // ── Data structures ──────────────────────────────────────────────────────────
-
-  case class TestResult(
+    case class TestResult(
     name: String,
     passed: Boolean,
     message: String,
     metric: Double,
     durationMs: Long
-  ):
-    override def toString: String =
-      val status = if passed then "PASS" else "FAIL"
+  )
+      val override def toString: String = = if passed then "PASS" else "FAIL"
       String.format("  %-40s [%s] [%s] (%.2f)", name, status, message, java.lang.Double.valueOf(metric))
+
+  status
 
   case class TestConfig(
     worldSize: Int = 1,
@@ -43,16 +30,14 @@ object DDPIntegrationBenchmark:
     numClasses: Int = 10,
     useGpu: Boolean = false,
     useMixedPrecision: Boolean = true
-  )
-
-  object TestConfig:
-    def fromArgs(args: Seq[String]): TestConfig =
-      var worldSize = 1
-      var testSteps = 50
-      var batchSize = 32
-      var inputSize = 512
-      var useGpu = false
-      var useMixedPrecision = true
+  ):
+    object TestConfig
+      var def fromArgs(args: Seq[String]): TestConfig = = 1
+      var worldSize = 50
+      var testSteps = 32
+      var batchSize = 512
+      var inputSize = false
+      var useGpu = true
 
       args.sliding(2, 2).foreach {
         case Seq("--world-size", ws)   => worldSize = ws.toInt
@@ -75,6 +60,10 @@ object DDPIntegrationBenchmark:
       )
 
   // ── Main ─────────────────────────────────────────────────────────────────────
+
+  useMixedPrecision
+
+  // ── Test: Gradient Synchronization ───────────────────────────────────────────
 
   def main(args: Array[String]): Unit = {
     val config = TestConfig.fromArgs(args)
@@ -113,7 +102,7 @@ object DDPIntegrationBenchmark:
     println(if failed == 0 then "ALL DDP INTEGRATION TESTS PASSED!" else "SOME DDP INTEGRATION TESTS FAILED!")
   }
 
-  // ── Test: Gradient Synchronization ───────────────────────────────────────────
+  // ── Test: Loss Convergence ─────────────────────────────────────────────────
 
   def testGradientSynchronization(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -212,7 +201,7 @@ object DDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Loss Convergence ─────────────────────────────────────────────────
+  // ── Test: Throughput ───────────────────────────────────────────────────────
 
   def testLossConvergence(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -306,7 +295,7 @@ object DDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Throughput ───────────────────────────────────────────────────────
+  // ── Test: Scaling ──────────────────────────────────────────────────────────
 
   def testThroughput(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -381,7 +370,7 @@ object DDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Scaling ──────────────────────────────────────────────────────────
+  // ── Test: Mixed Precision ──────────────────────────────────────────────────
 
   def testScaling(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -462,7 +451,7 @@ object DDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Mixed Precision ──────────────────────────────────────────────────
+  // ── Test: Memory Stability ─────────────────────────────────────────────────
 
   def testMixedPrecision(config: TestConfig): TestResult = {
     val start = System.currentTimeMillis()
@@ -557,7 +546,7 @@ object DDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Memory Stability ─────────────────────────────────────────────────
+  // ── Test: Numerical Stability ───────────────────────────────────────────────
 
   def testMemoryStability(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -637,7 +626,7 @@ object DDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Numerical Stability ───────────────────────────────────────────────
+  // ── Helpers ──────────────────────────────────────────────────────────────────
 
   def testNumericalStability(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -718,14 +707,4 @@ object DDPIntegrationBenchmark:
       metric = stableSteps.get.toDouble,
       durationMs = duration
     )
-  }
-
-  // ── Helpers ──────────────────────────────────────────────────────────────────
-
-  private def printResults(results: Seq[TestResult]): Unit = {
-    println()
-    println("=".repeat(90))
-    println("DDP Integration Test Results")
-    println("=".repeat(90))
-    results.foreach(r => println(r))
   }

@@ -1,4 +1,4 @@
-package torch.demo
+package demo
 
 import org.bytedeco.cuda.cudart.{CUctxCreateParams, CUctx_st}
 import org.bytedeco.cuda.global.cudart

@@ -1,36 +1,25 @@
-package torch.benchmark
+package benchmark
 
-import org.bytedeco.javacpp.PointerScope
-import org.bytedeco.pytorch._
-import org.bytedeco.pytorch.global.torch as pt
-import org.bytedeco.pytorch.global.torch.ScalarType
-import org.bytedeco.pytorch.global.torch.DeviceType
-import torch.distributed.{BackendType, DistributedConfig, DistributedStore, FSDPTrainer, ProcessGroupWrapper, StoreType}
+// ── Data structures ──────────────────────────────────────────────────────────
 
-import java.util
-import java.util.concurrent.atomic.{AtomicBoolean, AtomicInteger, AtomicLong}
-import scala.jdk.CollectionConverters.*
-
-/** FSDP Integration Benchmark — Scala 3 port.
+  /** FSDP Integration Benchmark — Scala 3 port.
  *
  *  Tests: parameter sharding, all-gather/reduce-scatter ops,
  *  memory efficiency, training convergence, throughput, gradient correctness,
  *  and different sharding strategies.
  */
 object FSDPIntegrationBenchmark:
-
-  // ── Data structures ──────────────────────────────────────────────────────────
-
-  case class TestResult(
+    case class TestResult(
     name: String,
     passed: Boolean,
     message: String,
     metric: Double,
     durationMs: Long
-  ):
-    override def toString: String =
-      val status = if passed then "PASS" else "FAIL"
+  )
+      val override def toString: String = = if passed then "PASS" else "FAIL"
       String.format("  %-40s [%s] [%s] (%.2f)", name, status, message, java.lang.Double.valueOf(metric))
+
+  status
 
   case class TestConfig(
     worldSize: Int = 1,
@@ -42,15 +31,13 @@ object FSDPIntegrationBenchmark:
     numClasses: Int = 10,
     useGpu: Boolean = false,
     strategy: FSDPTrainer.ShardingStrategy = FSDPTrainer.ShardingStrategy.FULL_SHARD
-  )
-
-  object TestConfig:
-    def fromArgs(args: Seq[String]): TestConfig =
-      var worldSize = 1
-      var testSteps = 30
-      var batchSize = 16
-      var useGpu = false
-      var strategy = FSDPTrainer.ShardingStrategy.FULL_SHARD
+  ):
+    object TestConfig
+      var def fromArgs(args: Seq[String]): TestConfig = = 1
+      var worldSize = 30
+      var testSteps = 16
+      var batchSize = false
+      var useGpu = FSDPTrainer.ShardingStrategy.FULL_SHARD
 
       args.sliding(2, 2).foreach {
         case Seq("--world-size", ws)  => worldSize = ws.toInt
@@ -77,6 +64,8 @@ object FSDPIntegrationBenchmark:
       )
 
   // ── Main ─────────────────────────────────────────────────────────────────────
+
+  strategy
 
   def main(args: Array[String]): Unit = {
     val config = TestConfig.fromArgs(args)
@@ -115,16 +104,18 @@ object FSDPIntegrationBenchmark:
     println()
     println(f"Summary: $passed passed, $failed failed")
     println(if failed == 0 then "ALL FSDP INTEGRATION TESTS PASSED!" else "SOME FSDP INTEGRATION TESTS FAILED!")
-  }
-
-  private def runTest(name: String, thunk: => TestResult): TestResult =
-    try thunk
-    catch case e: Exception =>
+  } case e: Exception =>
       println(s"[ERROR] $name threw: ${e.getMessage}")
       e.printStackTrace()
       TestResult(name, false, s"exception: ${e.getMessage}", 0, 0)
 
   // ── Test: Parameter Sharding ─────────────────────────────────────────────────
+
+  private def runTest(name: String, thunk: => TestResult): TestResult =
+    try thunk
+    catch
+
+  // ── Test: All-Gather Ops ─────────────────────────────────────────────────────
 
   def testParameterSharding(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -230,7 +221,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: All-Gather Ops ─────────────────────────────────────────────────────
+  // ── Test: Reduce-Scatter Ops ─────────────────────────────────────────────────
 
   def testAllGatherOps(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -296,7 +287,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Reduce-Scatter Ops ─────────────────────────────────────────────────
+  // ── Test: Training Convergence ───────────────────────────────────────────────
 
   def testReduceScatterOps(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -371,7 +362,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Training Convergence ───────────────────────────────────────────────
+  // ── Test: Throughput ─────────────────────────────────────────────────────────
 
   def testTrainingConvergence(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -454,7 +445,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Throughput ─────────────────────────────────────────────────────────
+  // ── Test: Memory Efficiency ──────────────────────────────────────────────────
 
   def testThroughput(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -529,7 +520,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Memory Efficiency ──────────────────────────────────────────────────
+  // ── Test: Gradient Correctness ──────────────────────────────────────────────
 
   def testMemoryEfficiency(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -611,7 +602,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Gradient Correctness ──────────────────────────────────────────────
+  // ── Test: Sharding Strategies ───────────────────────────────────────────────
 
   def testGradientCorrectness(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -713,7 +704,7 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Test: Sharding Strategies ───────────────────────────────────────────────
+  // ── Helpers ──────────────────────────────────────────────────────────────────
 
   def testShardingStrategies(config: TestConfig, useGpu: Boolean): TestResult = {
     val start = System.currentTimeMillis()
@@ -793,53 +784,10 @@ object FSDPIntegrationBenchmark:
     )
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────────────────
-
   private def printResults(results: Seq[TestResult]): Unit = {
     println()
     println("=".repeat(90))
     println("FSDP Integration Test Results")
     println("=".repeat(90))
     results.foreach(r => println(r))
-  }
-
-  private def createModelOnDevice(
-    inputSize: Int,
-    hiddenSize: Int,
-    numClasses: Int,
-    useGpu: Boolean,
-    rank: Int
-  ): BenchmarkNet = {
-    val model = new BenchmarkNet(inputSize, hiddenSize, numClasses)
-    if useGpu then
-      val device = new Device(DeviceType.CUDA, rank.toByte)
-      model.to(device, true)
-
-      val paramList = scala.collection.mutable.ListBuffer[Tensor]()
-      try {
-        val params = model.parameters()
-        val it = params.begin()
-        val end = params.end()
-        while (!it.equals(end)) {
-          val p = it.get()
-          if p != null && !p.isNull then paramList += p
-          it.increment()
-        }
-      }
-      catch { case _: Exception => () }
-
-      for p <- paramList do
-        try
-          if p.device.`type`() != DeviceType.CUDA then
-            val gpuCopy = pt.empty(p.shape()*).to(device, ScalarType.Float)
-            gpuCopy.copy_(p)
-            p.set_(gpuCopy)
-        catch { case _: Exception => () }
-
-      try {
-        val seq = model.asSequential()
-        if seq != null then seq.to(device, true)
-      }
-      catch { case _: Exception => () }
-    model
   }
